@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_0x5dt7k" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.55.0" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.10.0">
+  <bpmn:process id="Process_0i1kbir" name="errorManagerProcess" isExecutable="true">
+    <bpmn:startEvent id="StartEvent_1" name="StartProcess">
+      <bpmn:outgoing>Flow_1ngae74</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:sequenceFlow id="Flow_1ngae74" sourceRef="StartEvent_1" targetRef="Activity_07k44jx" />
+    <bpmn:serviceTask id="ValidateVariablesTask" name="ValidateVariablesTask">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="validate-variables" retries="3" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_1y7o6xl</bpmn:incoming>
+      <bpmn:outgoing>Flow_1b3klgh</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sequenceFlow id="Flow_1y7o6xl" sourceRef="Activity_07k44jx" targetRef="ValidateVariablesTask" />
+    <bpmn:endEvent id="Event_071zr4g" name="EndProcess">
+      <bpmn:incoming>Flow_1b3klgh</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1b3klgh" sourceRef="ValidateVariablesTask" targetRef="Event_071zr4g" />
+    <bpmn:userTask id="Activity_07k44jx" name="ValuesReceiverHumanTask">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:formDefinition formId="Form_1oo9pmy" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_1ngae74</bpmn:incoming>
+      <bpmn:outgoing>Flow_1y7o6xl</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:boundaryEvent id="Event_1fe2iqa" attachedToRef="ValidateVariablesTask">
+      <bpmn:extensionElements />
+      <bpmn:outgoing>Flow_0cdymep</bpmn:outgoing>
+      <bpmn:errorEventDefinition id="ErrorEventDefinition_02hw1m6" errorRef="Error_1x33lfq" />
+    </bpmn:boundaryEvent>
+    <bpmn:sequenceFlow id="Flow_0cdymep" sourceRef="Event_1fe2iqa" targetRef="HandleBusinessError" />
+    <bpmn:userTask id="HandleBusinessError" name="HandleBusinessError">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:formDefinition formId="Form_1oo9pmy" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_0cdymep</bpmn:incoming>
+      <bpmn:outgoing>Flow_1a7oecs</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="Event_1rbjiwm" name="EndProcess">
+      <bpmn:incoming>Flow_1a7oecs</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1a7oecs" sourceRef="HandleBusinessError" targetRef="Event_1rbjiwm" />
+  </bpmn:process>
+  <bpmn:error id="Error_1x33lfq" name="Invalid Error" errorCode="INVALID_NUMBER" />
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Process_0i1kbir">
+      <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="StartEvent_1">
+        <dc:Bounds x="192" y="82" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="179" y="125" width="63" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0jkhszc_di" bpmnElement="ValidateVariablesTask">
+        <dc:Bounds x="470" y="60" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_071zr4g_di" bpmnElement="Event_071zr4g">
+        <dc:Bounds x="632" y="82" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="621" y="125" width="60" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0artmcv_di" bpmnElement="Activity_07k44jx">
+        <dc:Bounds x="300" y="60" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1dote96_di" bpmnElement="HandleBusinessError">
+        <dc:Bounds x="640" y="180" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_1rbjiwm_di" bpmnElement="Event_1rbjiwm">
+        <dc:Bounds x="792" y="202" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="780" y="245" width="60" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_1fe2iqa_di" bpmnElement="Event_1fe2iqa">
+        <dc:Bounds x="552" y="122" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1ngae74_di" bpmnElement="Flow_1ngae74">
+        <di:waypoint x="228" y="100" />
+        <di:waypoint x="300" y="100" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1y7o6xl_di" bpmnElement="Flow_1y7o6xl">
+        <di:waypoint x="400" y="100" />
+        <di:waypoint x="470" y="100" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1b3klgh_di" bpmnElement="Flow_1b3klgh">
+        <di:waypoint x="570" y="100" />
+        <di:waypoint x="632" y="100" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0cdymep_di" bpmnElement="Flow_0cdymep">
+        <di:waypoint x="570" y="158" />
+        <di:waypoint x="570" y="220" />
+        <di:waypoint x="640" y="220" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1a7oecs_di" bpmnElement="Flow_1a7oecs">
+        <di:waypoint x="740" y="220" />
+        <di:waypoint x="792" y="220" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

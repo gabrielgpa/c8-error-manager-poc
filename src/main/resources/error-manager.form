@@ -1,0 +1,23 @@
+{
+  "components": [
+    {
+      "label": "Insert Number",
+      "type": "number",
+      "layout": {
+        "row": "Row_0zuotlh",
+        "columns": null
+      },
+      "id": "Field_0dd91m5",
+      "key": "number_value"
+    }
+  ],
+  "type": "default",
+  "id": "Form_1oo9pmy",
+  "executionPlatform": "Camunda Cloud",
+  "executionPlatformVersion": "8.10.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.55.0"
+  },
+  "schemaVersion": 19
+}
