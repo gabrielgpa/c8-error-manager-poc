@@ -1,0 +1,1199 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:modeler="http://camunda.org/schema/modeler/1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" id="Definitions_ErrorHandlingLab" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.55.0" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.10.0">
+  <bpmn:process id="ErrorHandlingLab" name="Error Handling Lab" isExecutable="true">
+    <bpmn:startEvent id="StartProcess" name="StartProcess">
+      <bpmn:outgoing>Flow_1ngae74</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:scriptTask id="InitializeVariables" name="InitializeVariables">
+      <bpmn:extensionElements>
+        <zeebe:script expression="= { number: null, attempts: 0, maxAttempts: 3, valid: false, errorCode: &quot;&quot;, errorMessage: &quot;&quot;, errorSource: &quot;&quot;, validationStatus: &quot;PENDING&quot;, manualReviewRequired: false, reminderSent: false }" resultVariable="result" />
+        <zeebe:ioMapping>
+          <zeebe:output source="= result.number" target="number" />
+          <zeebe:output source="= result.attempts" target="attempts" />
+          <zeebe:output source="= result.maxAttempts" target="maxAttempts" />
+          <zeebe:output source="= result.valid" target="valid" />
+          <zeebe:output source="= result.errorCode" target="errorCode" />
+          <zeebe:output source="= result.errorMessage" target="errorMessage" />
+          <zeebe:output source="= result.errorSource" target="errorSource" />
+          <zeebe:output source="= result.validationStatus" target="validationStatus" />
+          <zeebe:output source="= result.manualReviewRequired" target="manualReviewRequired" />
+          <zeebe:output source="= result.reminderSent" target="reminderSent" />
+        </zeebe:ioMapping>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_1ngae74</bpmn:incoming>
+      <bpmn:outgoing>Flow_InitializeVariables_ValuesReceiverHumanTask</bpmn:outgoing>
+    </bpmn:scriptTask>
+    <bpmn:userTask id="ValuesReceiverHumanTask" name="ValuesReceiverHumanTask">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:formDefinition formId="ValuesReceiver" bindingType="latest" />
+        <zeebe:ioMapping>
+          <zeebe:output source="= number" target="number" />
+          <zeebe:output source="= &quot;PENDING&quot;" target="validationStatus" />
+          <zeebe:output source="= &quot;&quot;" target="errorCode" />
+          <zeebe:output source="= &quot;&quot;" target="errorMessage" />
+          <zeebe:output source="= &quot;&quot;" target="errorSource" />
+        </zeebe:ioMapping>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_InitializeVariables_ValuesReceiverHumanTask</bpmn:incoming>
+      <bpmn:incoming>Flow_ReturnToInput_ValuesReceiverHumanTask</bpmn:incoming>
+      <bpmn:outgoing>Flow_1y7o6xl</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:subProcess id="ValidateVariablesTask" triggeredByEvent="false" name="ValidateVariablesTask">
+      <bpmn:incoming>Flow_1y7o6xl</bpmn:incoming>
+      <bpmn:incoming>Flow_CorrectInvalidNumber_ValidateVariablesTask</bpmn:incoming>
+      <bpmn:outgoing>Flow_1b3klgh</bpmn:outgoing>
+      <bpmn:startEvent id="ValidationStart">
+        <bpmn:outgoing>Flow_ValidationStart_Case1</bpmn:outgoing>
+      </bpmn:startEvent>
+      <bpmn:exclusiveGateway id="Case1" name="Number?" default="Flow_Case1_Case2">
+        <bpmn:incoming>Flow_ValidationStart_Case1</bpmn:incoming>
+        <bpmn:outgoing>Flow_Case1_Case2</bpmn:outgoing>
+        <bpmn:outgoing>Flow_Case1_SetSuccess</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:exclusiveGateway id="Case2" default="Flow_Case2_Case3">
+        <bpmn:incoming>Flow_Case1_Case2</bpmn:incoming>
+        <bpmn:outgoing>Flow_Case2_Case3</bpmn:outgoing>
+        <bpmn:outgoing>Flow_Case2_ThrowInvalid</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:exclusiveGateway id="Case3" default="Flow_Case3_Case4">
+        <bpmn:incoming>Flow_Case2_Case3</bpmn:incoming>
+        <bpmn:outgoing>Flow_Case3_Case4</bpmn:outgoing>
+        <bpmn:outgoing>Flow_Case3_ThrowBlocked</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:exclusiveGateway id="Case4" default="Flow_Case4_Case5">
+        <bpmn:incoming>Flow_Case3_Case4</bpmn:incoming>
+        <bpmn:outgoing>Flow_Case4_Case5</bpmn:outgoing>
+        <bpmn:outgoing>Flow_Case4_GenericScope</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:exclusiveGateway id="Case5" default="Flow_Case5_Case6">
+        <bpmn:incoming>Flow_Case4_Case5</bpmn:incoming>
+        <bpmn:incoming>Flow_RetryTimer_Case5</bpmn:incoming>
+        <bpmn:outgoing>Flow_Case5_Case6</bpmn:outgoing>
+        <bpmn:outgoing>Flow_Case5_IncrementAttempts</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:exclusiveGateway id="Case6" default="Flow_Case6_Case7">
+        <bpmn:incoming>Flow_Case5_Case6</bpmn:incoming>
+        <bpmn:outgoing>Flow_Case6_Case7</bpmn:outgoing>
+        <bpmn:outgoing>Flow_Case6_ThrowGlobal</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:exclusiveGateway id="Case7" default="Flow_Case7_Case8">
+        <bpmn:incoming>Flow_Case6_Case7</bpmn:incoming>
+        <bpmn:outgoing>Flow_Case7_Case8</bpmn:outgoing>
+        <bpmn:outgoing>Flow_Case7_WaitingApproval</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:exclusiveGateway id="Case8" default="Flow_Case8_Case9">
+        <bpmn:incoming>Flow_Case7_Case8</bpmn:incoming>
+        <bpmn:outgoing>Flow_Case8_Case9</bpmn:outgoing>
+        <bpmn:outgoing>Flow_Case8_WaitingUserAction</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:exclusiveGateway id="Case9" default="Flow_Case9_InvalidInput">
+        <bpmn:incoming>Flow_Case8_Case9</bpmn:incoming>
+        <bpmn:outgoing>Flow_Case9_RecordUnhandled</bpmn:outgoing>
+        <bpmn:outgoing>Flow_Case9_InvalidInput</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:scriptTask id="SetSuccess" name="SetSuccess">
+        <bpmn:extensionElements>
+          <zeebe:script expression="= { valid: true, validationStatus: &quot;SUCCESS&quot; }" resultVariable="result" />
+          <zeebe:ioMapping>
+            <zeebe:output source="= result.valid" target="valid" />
+            <zeebe:output source="= result.validationStatus" target="validationStatus" />
+          </zeebe:ioMapping>
+        </bpmn:extensionElements>
+        <bpmn:incoming>Flow_Case1_SetSuccess</bpmn:incoming>
+        <bpmn:outgoing>Flow_SetSuccess_SuccessEnd</bpmn:outgoing>
+      </bpmn:scriptTask>
+      <bpmn:endEvent id="SuccessEnd" name="Success">
+        <bpmn:incoming>Flow_SetSuccess_SuccessEnd</bpmn:incoming>
+      </bpmn:endEvent>
+      <bpmn:endEvent id="ThrowInvalid" name="Invalid number">
+        <bpmn:incoming>Flow_Case2_ThrowInvalid</bpmn:incoming>
+        <bpmn:errorEventDefinition id="Def_ThrowInvalid" errorRef="Error_1x33lfq" />
+      </bpmn:endEvent>
+      <bpmn:endEvent id="ThrowBlocked" name="Blocked number">
+        <bpmn:incoming>Flow_Case3_ThrowBlocked</bpmn:incoming>
+        <bpmn:errorEventDefinition id="Def_ThrowBlocked" errorRef="Error_BLOCKED_NUMBER" />
+      </bpmn:endEvent>
+      <bpmn:endEvent id="ThrowGlobal" name="Global error">
+        <bpmn:incoming>Flow_Case6_ThrowGlobal</bpmn:incoming>
+        <bpmn:errorEventDefinition id="Def_ThrowGlobal" errorRef="Error_GLOBAL_VALIDATION_ERROR" />
+      </bpmn:endEvent>
+      <bpmn:subProcess id="GenericScope" triggeredByEvent="false" name="Generic error">
+        <bpmn:incoming>Flow_Case4_GenericScope</bpmn:incoming>
+        <bpmn:startEvent id="GenericStart">
+          <bpmn:outgoing>Flow_GenericStart_ThrowUnexpected</bpmn:outgoing>
+        </bpmn:startEvent>
+        <bpmn:endEvent id="ThrowUnexpected" name="Unexpected">
+          <bpmn:incoming>Flow_GenericStart_ThrowUnexpected</bpmn:incoming>
+          <bpmn:errorEventDefinition id="Def_ThrowUnexpected" errorRef="Error_UNEXPECTED_ERROR" />
+        </bpmn:endEvent>
+        <bpmn:sequenceFlow id="Flow_GenericStart_ThrowUnexpected" sourceRef="GenericStart" targetRef="ThrowUnexpected" />
+      </bpmn:subProcess>
+      <bpmn:boundaryEvent id="CatchAll" attachedToRef="GenericScope" cancelActivity="true" name="Catch All">
+        <bpmn:outgoing>Flow_CatchAll_RecordUnexpected</bpmn:outgoing>
+        <bpmn:errorEventDefinition id="Def_CatchAll" />
+      </bpmn:boundaryEvent>
+      <bpmn:scriptTask id="RecordUnexpected" name="RecordUnexpected">
+        <bpmn:extensionElements>
+          <zeebe:script expression="= { errorCode: &quot;UNEXPECTED_ERROR&quot;, errorMessage: &quot;An unexpected error occurred during validation.&quot;, errorSource: &quot;ThrowUnexpected&quot;, validationStatus: &quot;GENERIC_ERROR&quot;, manualReviewRequired: false }" resultVariable="result" />
+          <zeebe:ioMapping>
+            <zeebe:output source="= result.errorCode" target="errorCode" />
+            <zeebe:output source="= result.errorMessage" target="errorMessage" />
+            <zeebe:output source="= result.errorSource" target="errorSource" />
+            <zeebe:output source="= result.validationStatus" target="validationStatus" />
+            <zeebe:output source="= result.manualReviewRequired" target="manualReviewRequired" />
+          </zeebe:ioMapping>
+        </bpmn:extensionElements>
+        <bpmn:incoming>Flow_CatchAll_RecordUnexpected</bpmn:incoming>
+        <bpmn:outgoing>Flow_RecordUnexpected_HandleBusinessError</bpmn:outgoing>
+      </bpmn:scriptTask>
+      <bpmn:userTask id="HandleBusinessError" name="HandleBusinessError">
+        <bpmn:extensionElements>
+          <zeebe:userTask />
+          <zeebe:formDefinition formId="ErrorTreatment" bindingType="latest" />
+          <zeebe:ioMapping>
+            <zeebe:input source="= &quot;Choose whether to enter a different number or close the process.&quot;" target="taskMessage" />
+            <zeebe:input source="= true" target="showOptions" />
+            <zeebe:output source="= if treatmentAction = &quot;CORRECT&quot; then &quot;REINPUT&quot; else &quot;CLOSED&quot;" target="validationStatus" />
+          </zeebe:ioMapping>
+        </bpmn:extensionElements>
+        <bpmn:incoming>Flow_RecordUnexpected_HandleBusinessError</bpmn:incoming>
+        <bpmn:outgoing>Flow_HandleBusinessError_GenericEnd</bpmn:outgoing>
+      </bpmn:userTask>
+      <bpmn:endEvent id="GenericEnd" name="Decision recorded">
+        <bpmn:incoming>Flow_HandleBusinessError_GenericEnd</bpmn:incoming>
+      </bpmn:endEvent>
+      <bpmn:scriptTask id="IncrementAttempts" name="IncrementAttempts">
+        <bpmn:extensionElements>
+          <zeebe:script expression="= attempts + 1" resultVariable="attempts" />
+        </bpmn:extensionElements>
+        <bpmn:incoming>Flow_Case5_IncrementAttempts</bpmn:incoming>
+        <bpmn:outgoing>Flow_IncrementAttempts_RetryAvailable</bpmn:outgoing>
+      </bpmn:scriptTask>
+      <bpmn:exclusiveGateway id="RetryAvailable" name="Retries left?" default="Flow_RetryAvailable_ThrowLimit">
+        <bpmn:incoming>Flow_IncrementAttempts_RetryAvailable</bpmn:incoming>
+        <bpmn:outgoing>Flow_RetryAvailable_RetryTimer</bpmn:outgoing>
+        <bpmn:outgoing>Flow_RetryAvailable_ThrowLimit</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:endEvent id="ThrowLimit" name="Limit reached">
+        <bpmn:incoming>Flow_RetryAvailable_ThrowLimit</bpmn:incoming>
+        <bpmn:errorEventDefinition id="Def_ThrowLimit" errorRef="Error_MAX_ATTEMPTS_EXCEEDED" />
+      </bpmn:endEvent>
+      <bpmn:intermediateCatchEvent id="RetryTimer" name="10 seconds">
+        <bpmn:incoming>Flow_RetryAvailable_RetryTimer</bpmn:incoming>
+        <bpmn:outgoing>Flow_RetryTimer_Case5</bpmn:outgoing>
+        <bpmn:timerEventDefinition id="Def_RetryTimer">
+          <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT10S</bpmn:timeDuration>
+        </bpmn:timerEventDefinition>
+      </bpmn:intermediateCatchEvent>
+      <bpmn:userTask id="WaitingApproval" name="WaitingApproval">
+        <bpmn:extensionElements>
+          <zeebe:userTask />
+          <zeebe:formDefinition formId="ErrorTreatment" bindingType="latest" />
+          <zeebe:ioMapping>
+            <zeebe:input source="= &quot;Complete this task within 30 seconds to approve the number. The timer cancels the task when time runs out.&quot;" target="taskMessage" />
+            <zeebe:input source="= false" target="showOptions" />
+          </zeebe:ioMapping>
+        </bpmn:extensionElements>
+        <bpmn:incoming>Flow_Case7_WaitingApproval</bpmn:incoming>
+        <bpmn:outgoing>Flow_WaitingApproval_Approve7</bpmn:outgoing>
+      </bpmn:userTask>
+      <bpmn:scriptTask id="Approve7" name="Record success">
+        <bpmn:extensionElements>
+          <zeebe:script expression="= { valid: true, validationStatus: &quot;SUCCESS&quot; }" resultVariable="result" />
+          <zeebe:ioMapping>
+            <zeebe:output source="= result.valid" target="valid" />
+            <zeebe:output source="= result.validationStatus" target="validationStatus" />
+          </zeebe:ioMapping>
+        </bpmn:extensionElements>
+        <bpmn:incoming>Flow_WaitingApproval_Approve7</bpmn:incoming>
+        <bpmn:outgoing>Flow_Approve7_Approve7End</bpmn:outgoing>
+      </bpmn:scriptTask>
+      <bpmn:endEvent id="Approve7End" name="Success">
+        <bpmn:incoming>Flow_Approve7_Approve7End</bpmn:incoming>
+      </bpmn:endEvent>
+      <bpmn:userTask id="WaitingUserAction" name="WaitingUserAction">
+        <bpmn:extensionElements>
+          <zeebe:userTask />
+          <zeebe:formDefinition formId="ErrorTreatment" bindingType="latest" />
+          <zeebe:ioMapping>
+            <zeebe:input source="= &quot;Complete this task to finish. After 15 seconds, the process logs a reminder and leaves the task open.&quot;" target="taskMessage" />
+            <zeebe:input source="= false" target="showOptions" />
+          </zeebe:ioMapping>
+        </bpmn:extensionElements>
+        <bpmn:incoming>Flow_Case8_WaitingUserAction</bpmn:incoming>
+        <bpmn:outgoing>Flow_WaitingUserAction_Approve8</bpmn:outgoing>
+      </bpmn:userTask>
+      <bpmn:scriptTask id="Approve8" name="Record success">
+        <bpmn:extensionElements>
+          <zeebe:script expression="= { valid: true, validationStatus: &quot;SUCCESS&quot; }" resultVariable="result" />
+          <zeebe:ioMapping>
+            <zeebe:output source="= result.valid" target="valid" />
+            <zeebe:output source="= result.validationStatus" target="validationStatus" />
+          </zeebe:ioMapping>
+        </bpmn:extensionElements>
+        <bpmn:incoming>Flow_WaitingUserAction_Approve8</bpmn:incoming>
+        <bpmn:outgoing>Flow_Approve8_Approve8End</bpmn:outgoing>
+      </bpmn:scriptTask>
+      <bpmn:endEvent id="Approve8End" name="Success">
+        <bpmn:incoming>Flow_Approve8_Approve8End</bpmn:incoming>
+      </bpmn:endEvent>
+      <bpmn:boundaryEvent id="ApprovalDeadline" attachedToRef="WaitingApproval" cancelActivity="true" name="30 seconds">
+        <bpmn:outgoing>Flow_ApprovalDeadline_RecordTimeout</bpmn:outgoing>
+        <bpmn:timerEventDefinition id="Def_ApprovalDeadline">
+          <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT30S</bpmn:timeDuration>
+        </bpmn:timerEventDefinition>
+      </bpmn:boundaryEvent>
+      <bpmn:scriptTask id="RecordTimeout" name="RecordTimeout">
+        <bpmn:extensionElements>
+          <zeebe:script expression="= { validationStatus: &quot;TIMEOUT&quot;, manualReviewRequired: true }" resultVariable="result" />
+          <zeebe:ioMapping>
+            <zeebe:output source="= result.validationStatus" target="validationStatus" />
+            <zeebe:output source="= result.manualReviewRequired" target="manualReviewRequired" />
+          </zeebe:ioMapping>
+        </bpmn:extensionElements>
+        <bpmn:incoming>Flow_ApprovalDeadline_RecordTimeout</bpmn:incoming>
+        <bpmn:outgoing>Flow_RecordTimeout_TimeoutTreatment</bpmn:outgoing>
+      </bpmn:scriptTask>
+      <bpmn:userTask id="TimeoutTreatment" name="TimeoutTreatment">
+        <bpmn:extensionElements>
+          <zeebe:userTask />
+          <zeebe:formDefinition formId="ErrorTreatment" bindingType="latest" />
+          <zeebe:ioMapping>
+            <zeebe:input source="= &quot;The 30-second deadline has passed. Review the number and complete this task to acknowledge the timeout.&quot;" target="taskMessage" />
+            <zeebe:input source="= false" target="showOptions" />
+          </zeebe:ioMapping>
+        </bpmn:extensionElements>
+        <bpmn:incoming>Flow_RecordTimeout_TimeoutTreatment</bpmn:incoming>
+        <bpmn:outgoing>Flow_TimeoutTreatment_TimeoutEnd</bpmn:outgoing>
+      </bpmn:userTask>
+      <bpmn:endEvent id="TimeoutEnd" name="Timed out">
+        <bpmn:incoming>Flow_TimeoutTreatment_TimeoutEnd</bpmn:incoming>
+      </bpmn:endEvent>
+      <bpmn:boundaryEvent id="ReminderTimer" attachedToRef="WaitingUserAction" cancelActivity="false" name="15 seconds">
+        <bpmn:outgoing>Flow_ReminderTimer_SendReminder</bpmn:outgoing>
+        <bpmn:timerEventDefinition id="Def_ReminderTimer">
+          <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT15S</bpmn:timeDuration>
+        </bpmn:timerEventDefinition>
+      </bpmn:boundaryEvent>
+      <bpmn:scriptTask id="SendReminder" name="SendReminder">
+        <bpmn:extensionElements>
+          <zeebe:script expression="= true" resultVariable="reminderSent" />
+        </bpmn:extensionElements>
+        <bpmn:incoming>Flow_ReminderTimer_SendReminder</bpmn:incoming>
+        <bpmn:outgoing>Flow_SendReminder_ReminderEnd</bpmn:outgoing>
+      </bpmn:scriptTask>
+      <bpmn:endEvent id="ReminderEnd" name="Reminder logged">
+        <bpmn:incoming>Flow_SendReminder_ReminderEnd</bpmn:incoming>
+      </bpmn:endEvent>
+      <bpmn:scriptTask id="RecordUnhandled" name="RecordUnhandled">
+        <bpmn:extensionElements>
+          <zeebe:script expression="= { errorCode: &quot;UNHANDLED_ERROR&quot;, errorMessage: &quot;No handler matches this error code.&quot;, errorSource: &quot;ThrowUnhandled&quot;, validationStatus: &quot;UNHANDLED&quot;, manualReviewRequired: false }" resultVariable="result" />
+          <zeebe:ioMapping>
+            <zeebe:output source="= result.errorCode" target="errorCode" />
+            <zeebe:output source="= result.errorMessage" target="errorMessage" />
+            <zeebe:output source="= result.errorSource" target="errorSource" />
+            <zeebe:output source="= result.validationStatus" target="validationStatus" />
+            <zeebe:output source="= result.manualReviewRequired" target="manualReviewRequired" />
+          </zeebe:ioMapping>
+        </bpmn:extensionElements>
+        <bpmn:incoming>Flow_Case9_RecordUnhandled</bpmn:incoming>
+        <bpmn:outgoing>Flow_RecordUnhandled_ThrowUnhandled</bpmn:outgoing>
+      </bpmn:scriptTask>
+      <bpmn:endEvent id="ThrowUnhandled" name="Unhandled">
+        <bpmn:incoming>Flow_RecordUnhandled_ThrowUnhandled</bpmn:incoming>
+        <bpmn:errorEventDefinition id="Def_ThrowUnhandled" errorRef="Error_UNHANDLED_ERROR" />
+      </bpmn:endEvent>
+      <bpmn:userTask id="InvalidInput" name="InvalidInput">
+        <bpmn:extensionElements>
+          <zeebe:userTask />
+          <zeebe:formDefinition formId="ErrorTreatment" bindingType="latest" />
+          <zeebe:ioMapping>
+            <zeebe:input source="= &quot;Invalid input. Enter a whole number from 1 to 9. Complete this task to return to the input form.&quot;" target="taskMessage" />
+            <zeebe:input source="= false" target="showOptions" />
+            <zeebe:output source="= &quot;REINPUT&quot;" target="validationStatus" />
+          </zeebe:ioMapping>
+        </bpmn:extensionElements>
+        <bpmn:incoming>Flow_Case9_InvalidInput</bpmn:incoming>
+        <bpmn:outgoing>Flow_InvalidInput_InvalidInputEnd</bpmn:outgoing>
+      </bpmn:userTask>
+      <bpmn:endEvent id="InvalidInputEnd" name="Back to input">
+        <bpmn:incoming>Flow_InvalidInput_InvalidInputEnd</bpmn:incoming>
+      </bpmn:endEvent>
+      <bpmn:sequenceFlow id="Flow_Case1_Case2" sourceRef="Case1" targetRef="Case2" name="Other" />
+      <bpmn:sequenceFlow id="Flow_Case2_Case3" sourceRef="Case2" targetRef="Case3" name="Other" />
+      <bpmn:sequenceFlow id="Flow_Case3_Case4" sourceRef="Case3" targetRef="Case4" name="Other" />
+      <bpmn:sequenceFlow id="Flow_Case4_Case5" sourceRef="Case4" targetRef="Case5" name="Other" />
+      <bpmn:sequenceFlow id="Flow_Case5_Case6" sourceRef="Case5" targetRef="Case6" name="Other" />
+      <bpmn:sequenceFlow id="Flow_Case6_Case7" sourceRef="Case6" targetRef="Case7" name="Other" />
+      <bpmn:sequenceFlow id="Flow_Case7_Case8" sourceRef="Case7" targetRef="Case8" name="Other" />
+      <bpmn:sequenceFlow id="Flow_Case8_Case9" sourceRef="Case8" targetRef="Case9" name="Other" />
+      <bpmn:sequenceFlow id="Flow_ValidationStart_Case1" sourceRef="ValidationStart" targetRef="Case1" />
+      <bpmn:sequenceFlow id="Flow_Case1_SetSuccess" sourceRef="Case1" targetRef="SetSuccess" name="1">
+        <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">= number = 1</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="Flow_SetSuccess_SuccessEnd" sourceRef="SetSuccess" targetRef="SuccessEnd" />
+      <bpmn:sequenceFlow id="Flow_Case2_ThrowInvalid" sourceRef="Case2" targetRef="ThrowInvalid" name="2">
+        <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">= number = 2</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="Flow_Case3_ThrowBlocked" sourceRef="Case3" targetRef="ThrowBlocked" name="3">
+        <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">= number = 3</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="Flow_Case6_ThrowGlobal" sourceRef="Case6" targetRef="ThrowGlobal" name="6">
+        <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">= number = 6</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="Flow_Case4_GenericScope" sourceRef="Case4" targetRef="GenericScope" name="4">
+        <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">= number = 4</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="Flow_CatchAll_RecordUnexpected" sourceRef="CatchAll" targetRef="RecordUnexpected" />
+      <bpmn:sequenceFlow id="Flow_RecordUnexpected_HandleBusinessError" sourceRef="RecordUnexpected" targetRef="HandleBusinessError" />
+      <bpmn:sequenceFlow id="Flow_HandleBusinessError_GenericEnd" sourceRef="HandleBusinessError" targetRef="GenericEnd" />
+      <bpmn:sequenceFlow id="Flow_Case5_IncrementAttempts" sourceRef="Case5" targetRef="IncrementAttempts" name="5">
+        <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">= number = 5</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="Flow_IncrementAttempts_RetryAvailable" sourceRef="IncrementAttempts" targetRef="RetryAvailable" />
+      <bpmn:sequenceFlow id="Flow_RetryAvailable_RetryTimer" sourceRef="RetryAvailable" targetRef="RetryTimer" name="Yes">
+        <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">= attempts &lt; maxAttempts</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="Flow_RetryTimer_Case5" sourceRef="RetryTimer" targetRef="Case5" name="Recheck" />
+      <bpmn:sequenceFlow id="Flow_RetryAvailable_ThrowLimit" sourceRef="RetryAvailable" targetRef="ThrowLimit" name="No" />
+      <bpmn:sequenceFlow id="Flow_Case7_WaitingApproval" sourceRef="Case7" targetRef="WaitingApproval" name="7">
+        <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">= number = 7</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="Flow_WaitingApproval_Approve7" sourceRef="WaitingApproval" targetRef="Approve7" />
+      <bpmn:sequenceFlow id="Flow_Approve7_Approve7End" sourceRef="Approve7" targetRef="Approve7End" />
+      <bpmn:sequenceFlow id="Flow_Case8_WaitingUserAction" sourceRef="Case8" targetRef="WaitingUserAction" name="8">
+        <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">= number = 8</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="Flow_WaitingUserAction_Approve8" sourceRef="WaitingUserAction" targetRef="Approve8" />
+      <bpmn:sequenceFlow id="Flow_Approve8_Approve8End" sourceRef="Approve8" targetRef="Approve8End" />
+      <bpmn:sequenceFlow id="Flow_ApprovalDeadline_RecordTimeout" sourceRef="ApprovalDeadline" targetRef="RecordTimeout" />
+      <bpmn:sequenceFlow id="Flow_RecordTimeout_TimeoutTreatment" sourceRef="RecordTimeout" targetRef="TimeoutTreatment" />
+      <bpmn:sequenceFlow id="Flow_TimeoutTreatment_TimeoutEnd" sourceRef="TimeoutTreatment" targetRef="TimeoutEnd" />
+      <bpmn:sequenceFlow id="Flow_ReminderTimer_SendReminder" sourceRef="ReminderTimer" targetRef="SendReminder" />
+      <bpmn:sequenceFlow id="Flow_SendReminder_ReminderEnd" sourceRef="SendReminder" targetRef="ReminderEnd" />
+      <bpmn:sequenceFlow id="Flow_Case9_RecordUnhandled" sourceRef="Case9" targetRef="RecordUnhandled" name="9">
+        <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">= number = 9</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="Flow_RecordUnhandled_ThrowUnhandled" sourceRef="RecordUnhandled" targetRef="ThrowUnhandled" />
+      <bpmn:sequenceFlow id="Flow_Case9_InvalidInput" sourceRef="Case9" targetRef="InvalidInput" name="Other value" />
+      <bpmn:sequenceFlow id="Flow_InvalidInput_InvalidInputEnd" sourceRef="InvalidInput" targetRef="InvalidInputEnd" />
+    </bpmn:subProcess>
+    <bpmn:exclusiveGateway id="ReturnToInput" name="New input?" default="Flow_ReturnToInput_EndProcess">
+      <bpmn:incoming>Flow_1b3klgh</bpmn:incoming>
+      <bpmn:outgoing>Flow_ReturnToInput_ValuesReceiverHumanTask</bpmn:outgoing>
+      <bpmn:outgoing>Flow_ReturnToInput_EndProcess</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="EndProcess" name="EndProcess">
+      <bpmn:incoming>Flow_ReturnToInput_EndProcess</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:boundaryEvent id="CatchInvalid" attachedToRef="ValidateVariablesTask" cancelActivity="true" name="Invalid">
+      <bpmn:outgoing>Flow_0cdymep</bpmn:outgoing>
+      <bpmn:errorEventDefinition id="Def_CatchInvalid" errorRef="Error_1x33lfq" />
+    </bpmn:boundaryEvent>
+    <bpmn:scriptTask id="RecordInvalid" name="RecordInvalid">
+      <bpmn:extensionElements>
+        <zeebe:script expression="= { errorCode: &quot;INVALID_NUMBER&quot;, errorMessage: &quot;Invalid number. Enter a new value.&quot;, errorSource: &quot;ThrowInvalid&quot;, validationStatus: &quot;INVALID&quot;, manualReviewRequired: false }" resultVariable="result" />
+        <zeebe:ioMapping>
+          <zeebe:output source="= result.errorCode" target="errorCode" />
+          <zeebe:output source="= result.errorMessage" target="errorMessage" />
+          <zeebe:output source="= result.errorSource" target="errorSource" />
+          <zeebe:output source="= result.validationStatus" target="validationStatus" />
+          <zeebe:output source="= result.manualReviewRequired" target="manualReviewRequired" />
+        </zeebe:ioMapping>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_0cdymep</bpmn:incoming>
+      <bpmn:outgoing>Flow_RecordInvalid_CorrectInvalidNumber</bpmn:outgoing>
+    </bpmn:scriptTask>
+    <bpmn:userTask id="CorrectInvalidNumber" name="CorrectInvalidNumber">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:formDefinition formId="ValuesReceiver" bindingType="latest" />
+        <zeebe:ioMapping>
+          <zeebe:output source="= number" target="number" />
+          <zeebe:output source="= &quot;PENDING&quot;" target="validationStatus" />
+          <zeebe:output source="= &quot;&quot;" target="errorCode" />
+          <zeebe:output source="= &quot;&quot;" target="errorMessage" />
+          <zeebe:output source="= &quot;&quot;" target="errorSource" />
+        </zeebe:ioMapping>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_RecordInvalid_CorrectInvalidNumber</bpmn:incoming>
+      <bpmn:outgoing>Flow_CorrectInvalidNumber_ValidateVariablesTask</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:boundaryEvent id="CatchBlocked" attachedToRef="ValidateVariablesTask" cancelActivity="true" name="Blocked">
+      <bpmn:outgoing>Flow_CatchBlocked_RecordBlocked</bpmn:outgoing>
+      <bpmn:errorEventDefinition id="Def_CatchBlocked" errorRef="Error_BLOCKED_NUMBER" />
+    </bpmn:boundaryEvent>
+    <bpmn:scriptTask id="RecordBlocked" name="RecordBlocked">
+      <bpmn:extensionElements>
+        <zeebe:script expression="= { errorCode: &quot;BLOCKED_NUMBER&quot;, errorMessage: &quot;This number is blocked and requires manual review.&quot;, errorSource: &quot;ThrowBlocked&quot;, validationStatus: &quot;REVIEW&quot;, manualReviewRequired: true }" resultVariable="result" />
+        <zeebe:ioMapping>
+          <zeebe:output source="= result.errorCode" target="errorCode" />
+          <zeebe:output source="= result.errorMessage" target="errorMessage" />
+          <zeebe:output source="= result.errorSource" target="errorSource" />
+          <zeebe:output source="= result.validationStatus" target="validationStatus" />
+          <zeebe:output source="= result.manualReviewRequired" target="manualReviewRequired" />
+        </zeebe:ioMapping>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_CatchBlocked_RecordBlocked</bpmn:incoming>
+      <bpmn:outgoing>Flow_RecordBlocked_MergeReview</bpmn:outgoing>
+    </bpmn:scriptTask>
+    <bpmn:boundaryEvent id="CatchLimit" attachedToRef="ValidateVariablesTask" cancelActivity="true" name="Limit reached">
+      <bpmn:outgoing>Flow_CatchLimit_RecordLimit</bpmn:outgoing>
+      <bpmn:errorEventDefinition id="Def_CatchLimit" errorRef="Error_MAX_ATTEMPTS_EXCEEDED" />
+    </bpmn:boundaryEvent>
+    <bpmn:scriptTask id="RecordLimit" name="RecordLimit">
+      <bpmn:extensionElements>
+        <zeebe:script expression="= { errorCode: &quot;MAX_ATTEMPTS_EXCEEDED&quot;, errorMessage: &quot;The maximum number of attempts has been reached.&quot;, errorSource: &quot;ThrowLimit&quot;, validationStatus: &quot;REVIEW&quot;, manualReviewRequired: true }" resultVariable="result" />
+        <zeebe:ioMapping>
+          <zeebe:output source="= result.errorCode" target="errorCode" />
+          <zeebe:output source="= result.errorMessage" target="errorMessage" />
+          <zeebe:output source="= result.errorSource" target="errorSource" />
+          <zeebe:output source="= result.validationStatus" target="validationStatus" />
+          <zeebe:output source="= result.manualReviewRequired" target="manualReviewRequired" />
+        </zeebe:ioMapping>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_CatchLimit_RecordLimit</bpmn:incoming>
+      <bpmn:outgoing>Flow_RecordLimit_MergeReview</bpmn:outgoing>
+    </bpmn:scriptTask>
+    <bpmn:exclusiveGateway id="MergeReview">
+      <bpmn:incoming>Flow_RecordBlocked_MergeReview</bpmn:incoming>
+      <bpmn:incoming>Flow_RecordLimit_MergeReview</bpmn:incoming>
+      <bpmn:outgoing>Flow_MergeReview_ManualReview</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="ManualReview" name="ManualReview">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:formDefinition formId="ManualReview" bindingType="latest" />
+        <zeebe:ioMapping>
+          <zeebe:output source="= reviewDecision" target="reviewDecision" />
+        </zeebe:ioMapping>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_MergeReview_ManualReview</bpmn:incoming>
+      <bpmn:outgoing>Flow_ManualReview_Approved</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Approved" name="Approved?" default="Flow_Approved_RejectReview">
+      <bpmn:incoming>Flow_ManualReview_Approved</bpmn:incoming>
+      <bpmn:outgoing>Flow_Approved_AcceptReview</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Approved_RejectReview</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:scriptTask id="AcceptReview" name="AcceptReview">
+      <bpmn:extensionElements>
+        <zeebe:script expression="= { valid: true, validationStatus: &quot;SUCCESS&quot; }" resultVariable="result" />
+        <zeebe:ioMapping>
+          <zeebe:output source="= result.valid" target="valid" />
+          <zeebe:output source="= result.validationStatus" target="validationStatus" />
+        </zeebe:ioMapping>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_Approved_AcceptReview</bpmn:incoming>
+      <bpmn:outgoing>Flow_AcceptReview_ReviewEnd</bpmn:outgoing>
+    </bpmn:scriptTask>
+    <bpmn:scriptTask id="RejectReview" name="RejectReview">
+      <bpmn:extensionElements>
+        <zeebe:script expression="= { valid: false, validationStatus: &quot;REJECTED&quot; }" resultVariable="result" />
+        <zeebe:ioMapping>
+          <zeebe:output source="= result.valid" target="valid" />
+          <zeebe:output source="= result.validationStatus" target="validationStatus" />
+        </zeebe:ioMapping>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_Approved_RejectReview</bpmn:incoming>
+      <bpmn:outgoing>Flow_RejectReview_ReviewEnd</bpmn:outgoing>
+    </bpmn:scriptTask>
+    <bpmn:endEvent id="ReviewEnd" name="Review complete">
+      <bpmn:incoming>Flow_AcceptReview_ReviewEnd</bpmn:incoming>
+      <bpmn:incoming>Flow_RejectReview_ReviewEnd</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:subProcess id="GlobalErrorHandler" triggeredByEvent="true" name="Global error handling · Scenario 6">
+      <bpmn:startEvent id="CatchGlobal" isInterrupting="true" name="Global error">
+        <bpmn:outgoing>Flow_CatchGlobal_RecordGlobal</bpmn:outgoing>
+        <bpmn:errorEventDefinition id="Def_CatchGlobal" errorRef="Error_GLOBAL_VALIDATION_ERROR" />
+      </bpmn:startEvent>
+      <bpmn:scriptTask id="RecordGlobal" name="RecordGlobal">
+        <bpmn:extensionElements>
+          <zeebe:script expression="= { errorCode: &quot;GLOBAL_VALIDATION_ERROR&quot;, errorMessage: &quot;Global validation failed.&quot;, errorSource: &quot;ThrowGlobal&quot;, validationStatus: &quot;GLOBAL_ERROR&quot;, manualReviewRequired: false }" resultVariable="result" />
+          <zeebe:ioMapping>
+            <zeebe:output source="= result.errorCode" target="errorCode" />
+            <zeebe:output source="= result.errorMessage" target="errorMessage" />
+            <zeebe:output source="= result.errorSource" target="errorSource" />
+            <zeebe:output source="= result.validationStatus" target="validationStatus" />
+            <zeebe:output source="= result.manualReviewRequired" target="manualReviewRequired" />
+          </zeebe:ioMapping>
+        </bpmn:extensionElements>
+        <bpmn:incoming>Flow_CatchGlobal_RecordGlobal</bpmn:incoming>
+        <bpmn:outgoing>Flow_RecordGlobal_GlobalErrorTreatment</bpmn:outgoing>
+      </bpmn:scriptTask>
+      <bpmn:userTask id="GlobalErrorTreatment" name="GlobalErrorTreatment">
+        <bpmn:extensionElements>
+          <zeebe:userTask />
+          <zeebe:formDefinition formId="ErrorTreatment" bindingType="latest" />
+          <zeebe:ioMapping>
+            <zeebe:input source="= &quot;Review the global validation error. Complete this task to close the case without approving the number.&quot;" target="taskMessage" />
+            <zeebe:input source="= false" target="showOptions" />
+            <zeebe:output source="= &quot;GLOBAL_HANDLED&quot;" target="validationStatus" />
+          </zeebe:ioMapping>
+        </bpmn:extensionElements>
+        <bpmn:incoming>Flow_RecordGlobal_GlobalErrorTreatment</bpmn:incoming>
+        <bpmn:outgoing>Flow_GlobalErrorTreatment_GlobalEnd</bpmn:outgoing>
+      </bpmn:userTask>
+      <bpmn:endEvent id="GlobalEnd" name="Error handled">
+        <bpmn:incoming>Flow_GlobalErrorTreatment_GlobalEnd</bpmn:incoming>
+      </bpmn:endEvent>
+      <bpmn:sequenceFlow id="Flow_CatchGlobal_RecordGlobal" sourceRef="CatchGlobal" targetRef="RecordGlobal" />
+      <bpmn:sequenceFlow id="Flow_RecordGlobal_GlobalErrorTreatment" sourceRef="RecordGlobal" targetRef="GlobalErrorTreatment" />
+      <bpmn:sequenceFlow id="Flow_GlobalErrorTreatment_GlobalEnd" sourceRef="GlobalErrorTreatment" targetRef="GlobalEnd" />
+    </bpmn:subProcess>
+    <bpmn:sequenceFlow id="Flow_1ngae74" sourceRef="StartProcess" targetRef="InitializeVariables" />
+    <bpmn:sequenceFlow id="Flow_InitializeVariables_ValuesReceiverHumanTask" sourceRef="InitializeVariables" targetRef="ValuesReceiverHumanTask" />
+    <bpmn:sequenceFlow id="Flow_1y7o6xl" sourceRef="ValuesReceiverHumanTask" targetRef="ValidateVariablesTask" />
+    <bpmn:sequenceFlow id="Flow_1b3klgh" sourceRef="ValidateVariablesTask" targetRef="ReturnToInput" />
+    <bpmn:sequenceFlow id="Flow_ReturnToInput_ValuesReceiverHumanTask" sourceRef="ReturnToInput" targetRef="ValuesReceiverHumanTask" name="Yes, correct">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">= validationStatus = "REINPUT"</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_ReturnToInput_EndProcess" sourceRef="ReturnToInput" targetRef="EndProcess" name="No" />
+    <bpmn:sequenceFlow id="Flow_0cdymep" sourceRef="CatchInvalid" targetRef="RecordInvalid" />
+    <bpmn:sequenceFlow id="Flow_RecordInvalid_CorrectInvalidNumber" sourceRef="RecordInvalid" targetRef="CorrectInvalidNumber" />
+    <bpmn:sequenceFlow id="Flow_CorrectInvalidNumber_ValidateVariablesTask" sourceRef="CorrectInvalidNumber" targetRef="ValidateVariablesTask" />
+    <bpmn:sequenceFlow id="Flow_CatchBlocked_RecordBlocked" sourceRef="CatchBlocked" targetRef="RecordBlocked" />
+    <bpmn:sequenceFlow id="Flow_CatchLimit_RecordLimit" sourceRef="CatchLimit" targetRef="RecordLimit" />
+    <bpmn:sequenceFlow id="Flow_RecordBlocked_MergeReview" sourceRef="RecordBlocked" targetRef="MergeReview" />
+    <bpmn:sequenceFlow id="Flow_RecordLimit_MergeReview" sourceRef="RecordLimit" targetRef="MergeReview" />
+    <bpmn:sequenceFlow id="Flow_MergeReview_ManualReview" sourceRef="MergeReview" targetRef="ManualReview" />
+    <bpmn:sequenceFlow id="Flow_ManualReview_Approved" sourceRef="ManualReview" targetRef="Approved" />
+    <bpmn:sequenceFlow id="Flow_Approved_AcceptReview" sourceRef="Approved" targetRef="AcceptReview" name="Yes">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">= reviewDecision = "APPROVE"</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Approved_RejectReview" sourceRef="Approved" targetRef="RejectReview" name="No" />
+    <bpmn:sequenceFlow id="Flow_AcceptReview_ReviewEnd" sourceRef="AcceptReview" targetRef="ReviewEnd" />
+    <bpmn:sequenceFlow id="Flow_RejectReview_ReviewEnd" sourceRef="RejectReview" targetRef="ReviewEnd" />
+  </bpmn:process>
+  <bpmn:error id="Error_1x33lfq" name="Invalid Number" errorCode="INVALID_NUMBER" />
+  <bpmn:error id="Error_BLOCKED_NUMBER" errorCode="BLOCKED_NUMBER" name="Blocked Number" />
+  <bpmn:error id="Error_UNEXPECTED_ERROR" errorCode="UNEXPECTED_ERROR" name="Unexpected Error" />
+  <bpmn:error id="Error_MAX_ATTEMPTS_EXCEEDED" errorCode="MAX_ATTEMPTS_EXCEEDED" name="Max Attempts Exceeded" />
+  <bpmn:error id="Error_GLOBAL_VALIDATION_ERROR" errorCode="GLOBAL_VALIDATION_ERROR" name="Global Validation Error" />
+  <bpmn:error id="Error_UNHANDLED_ERROR" errorCode="UNHANDLED_ERROR" name="Unhandled Error" />
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="ErrorHandlingLab">
+      <bpmndi:BPMNShape id="StartProcess_di" bpmnElement="StartProcess">
+        <dc:Bounds x="82" y="232" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="48" y="281" width="104" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="InitializeVariables_di" bpmnElement="InitializeVariables">
+        <dc:Bounds x="180" y="210" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ValuesReceiverHumanTask_di" bpmnElement="ValuesReceiverHumanTask">
+        <dc:Bounds x="380" y="210" width="200" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ValidateVariablesTask_di" bpmnElement="ValidateVariablesTask" isExpanded="true">
+        <dc:Bounds x="660" y="110" width="1300" height="1700" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ReturnToInput_di" bpmnElement="ReturnToInput" isMarkerVisible="true">
+        <dc:Bounds x="2025" y="225" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1994" y="291" width="112" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndProcess_di" bpmnElement="EndProcess">
+        <dc:Bounds x="2202" y="232" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2176" y="279" width="88" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ValidationStart_di" bpmnElement="ValidationStart">
+        <dc:Bounds x="707" y="232" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Case1_di" bpmnElement="Case1" isMarkerVisible="true">
+        <dc:Bounds x="780" y="225" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="773" y="189" width="64" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Case2_di" bpmnElement="Case2" isMarkerVisible="true">
+        <dc:Bounds x="780" y="335" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Case3_di" bpmnElement="Case3" isMarkerVisible="true">
+        <dc:Bounds x="780" y="435" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Case4_di" bpmnElement="Case4" isMarkerVisible="true">
+        <dc:Bounds x="780" y="590" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Case5_di" bpmnElement="Case5" isMarkerVisible="true">
+        <dc:Bounds x="780" y="790" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Case6_di" bpmnElement="Case6" isMarkerVisible="true">
+        <dc:Bounds x="780" y="985" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Case7_di" bpmnElement="Case7" isMarkerVisible="true">
+        <dc:Bounds x="780" y="1095" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Case8_di" bpmnElement="Case8" isMarkerVisible="true">
+        <dc:Bounds x="780" y="1335" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Case9_di" bpmnElement="Case9" isMarkerVisible="true">
+        <dc:Bounds x="780" y="1545" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SetSuccess_di" bpmnElement="SetSuccess">
+        <dc:Bounds x="930" y="210" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SuccessEnd_di" bpmnElement="SuccessEnd">
+        <dc:Bounds x="1182" y="232" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1168" y="279" width="64" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ThrowInvalid_di" bpmnElement="ThrowInvalid">
+        <dc:Bounds x="992" y="342" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="946" y="389" width="128" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ThrowBlocked_di" bpmnElement="ThrowBlocked">
+        <dc:Bounds x="992" y="442" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="942" y="489" width="136" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ThrowGlobal_di" bpmnElement="ThrowGlobal">
+        <dc:Bounds x="992" y="992" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="962" y="1039" width="96" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GenericScope_di" bpmnElement="GenericScope" isExpanded="true">
+        <dc:Bounds x="925" y="530" width="246" height="170" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GenericStart_di" bpmnElement="GenericStart">
+        <dc:Bounds x="962" y="597" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ThrowUnexpected_di" bpmnElement="ThrowUnexpected">
+        <dc:Bounds x="1082" y="597" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1056" y="644" width="88" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CatchAll_di" bpmnElement="CatchAll">
+        <dc:Bounds x="1153" y="597" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1178" y="568" width="80" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="RecordUnexpected_di" bpmnElement="RecordUnexpected">
+        <dc:Bounds x="1270" y="575" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="HandleBusinessError_di" bpmnElement="HandleBusinessError">
+        <dc:Bounds x="1480" y="575" width="180" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GenericEnd_di" bpmnElement="GenericEnd">
+        <dc:Bounds x="1762" y="597" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1705" y="644" width="150" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="IncrementAttempts_di" bpmnElement="IncrementAttempts">
+        <dc:Bounds x="930" y="775" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="RetryAvailable_di" bpmnElement="RetryAvailable" isMarkerVisible="true">
+        <dc:Bounds x="1225" y="790" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1190" y="761" width="120" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ThrowLimit_di" bpmnElement="ThrowLimit">
+        <dc:Bounds x="1492" y="797" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1446" y="844" width="128" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="RetryTimer_di" bpmnElement="RetryTimer">
+        <dc:Bounds x="1112" y="907" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1082" y="954" width="96" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="WaitingApproval_di" bpmnElement="WaitingApproval">
+        <dc:Bounds x="920" y="1080" width="180" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Approve7_di" bpmnElement="Approve7">
+        <dc:Bounds x="1200" y="1080" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Approve7End_di" bpmnElement="Approve7End">
+        <dc:Bounds x="1472" y="1102" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1458" y="1149" width="64" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="WaitingUserAction_di" bpmnElement="WaitingUserAction">
+        <dc:Bounds x="920" y="1320" width="180" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Approve8_di" bpmnElement="Approve8">
+        <dc:Bounds x="1200" y="1320" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Approve8End_di" bpmnElement="Approve8End">
+        <dc:Bounds x="1472" y="1342" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1458" y="1389" width="64" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ApprovalDeadline_di" bpmnElement="ApprovalDeadline">
+        <dc:Bounds x="992" y="1142" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="887" y="1191" width="96" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="RecordTimeout_di" bpmnElement="RecordTimeout">
+        <dc:Bounds x="1170" y="1200" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TimeoutTreatment_di" bpmnElement="TimeoutTreatment">
+        <dc:Bounds x="1410" y="1200" width="180" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TimeoutEnd_di" bpmnElement="TimeoutEnd">
+        <dc:Bounds x="1702" y="1222" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1660" y="1269" width="120" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ReminderTimer_di" bpmnElement="ReminderTimer">
+        <dc:Bounds x="992" y="1382" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="887" y="1431" width="96" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SendReminder_di" bpmnElement="SendReminder">
+        <dc:Bounds x="1170" y="1440" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ReminderEnd_di" bpmnElement="ReminderEnd">
+        <dc:Bounds x="1472" y="1462" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1415" y="1509" width="150" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="RecordUnhandled_di" bpmnElement="RecordUnhandled">
+        <dc:Bounds x="930" y="1530" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ThrowUnhandled_di" bpmnElement="ThrowUnhandled">
+        <dc:Bounds x="1232" y="1552" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1202" y="1599" width="96" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="InvalidInput_di" bpmnElement="InvalidInput">
+        <dc:Bounds x="920" y="1670" width="180" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="InvalidInputEnd_di" bpmnElement="InvalidInputEnd">
+        <dc:Bounds x="1232" y="1692" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1182" y="1739" width="136" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CatchInvalid_di" bpmnElement="CatchInvalid">
+        <dc:Bounds x="832" y="1792" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="754" y="1836" width="72" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="RecordInvalid_di" bpmnElement="RecordInvalid">
+        <dc:Bounds x="770" y="1920" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CorrectInvalidNumber_di" bpmnElement="CorrectInvalidNumber">
+        <dc:Bounds x="440" y="1920" width="180" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CatchBlocked_di" bpmnElement="CatchBlocked">
+        <dc:Bounds x="1082" y="1792" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="988" y="1836" width="80" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="RecordBlocked_di" bpmnElement="RecordBlocked">
+        <dc:Bounds x="1020" y="1920" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CatchLimit_di" bpmnElement="CatchLimit">
+        <dc:Bounds x="1342" y="1792" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1224" y="1836" width="128" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="RecordLimit_di" bpmnElement="RecordLimit">
+        <dc:Bounds x="1280" y="1920" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="MergeReview_di" bpmnElement="MergeReview" isMarkerVisible="true">
+        <dc:Bounds x="1335" y="2075" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ManualReview_di" bpmnElement="ManualReview">
+        <dc:Bounds x="1490" y="2060" width="180" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Approved_di" bpmnElement="Approved" isMarkerVisible="true">
+        <dc:Bounds x="1765" y="2075" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1750" y="2046" width="80" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AcceptReview_di" bpmnElement="AcceptReview">
+        <dc:Bounds x="1920" y="2060" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="RejectReview_di" bpmnElement="RejectReview">
+        <dc:Bounds x="1920" y="2200" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ReviewEnd_di" bpmnElement="ReviewEnd">
+        <dc:Bounds x="2202" y="2082" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2160" y="2049" width="120" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GlobalErrorHandler_di" bpmnElement="GlobalErrorHandler" isExpanded="true">
+        <dc:Bounds x="55" y="800" width="410" height="470" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CatchGlobal_di" bpmnElement="CatchGlobal">
+        <dc:Bounds x="117" y="892" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="87" y="941" width="96" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="RecordGlobal_di" bpmnElement="RecordGlobal">
+        <dc:Bounds x="245" y="870" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GlobalErrorTreatment_di" bpmnElement="GlobalErrorTreatment">
+        <dc:Bounds x="225" y="1020" width="200" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GlobalEnd_di" bpmnElement="GlobalEnd">
+        <dc:Bounds x="307" y="1172" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="273" y="1219" width="104" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1ngae74_di" bpmnElement="Flow_1ngae74">
+        <di:waypoint x="118" y="250" />
+        <di:waypoint x="180" y="250" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_InitializeVariables_ValuesReceiverHumanTask_di" bpmnElement="Flow_InitializeVariables_ValuesReceiverHumanTask">
+        <di:waypoint x="340" y="250" />
+        <di:waypoint x="380" y="250" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1y7o6xl_di" bpmnElement="Flow_1y7o6xl">
+        <di:waypoint x="580" y="250" />
+        <di:waypoint x="660" y="250" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1b3klgh_di" bpmnElement="Flow_1b3klgh">
+        <di:waypoint x="1960" y="250" />
+        <di:waypoint x="2025" y="250" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ReturnToInput_ValuesReceiverHumanTask_di" bpmnElement="Flow_ReturnToInput_ValuesReceiverHumanTask">
+        <di:waypoint x="2050" y="225" />
+        <di:waypoint x="2050" y="50" />
+        <di:waypoint x="480" y="50" />
+        <di:waypoint x="480" y="210" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1224" y="23" width="112" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ReturnToInput_EndProcess_di" bpmnElement="Flow_ReturnToInput_EndProcess">
+        <di:waypoint x="2075" y="250" />
+        <di:waypoint x="2202" y="250" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2114" y="223" width="32" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Case1_Case2_di" bpmnElement="Flow_Case1_Case2">
+        <di:waypoint x="805" y="275" />
+        <di:waypoint x="805" y="335" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="736" y="296" width="56" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Case2_Case3_di" bpmnElement="Flow_Case2_Case3">
+        <di:waypoint x="805" y="385" />
+        <di:waypoint x="805" y="435" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="736" y="401" width="56" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Case3_Case4_di" bpmnElement="Flow_Case3_Case4">
+        <di:waypoint x="805" y="485" />
+        <di:waypoint x="805" y="590" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="736" y="528" width="56" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Case4_Case5_di" bpmnElement="Flow_Case4_Case5">
+        <di:waypoint x="805" y="640" />
+        <di:waypoint x="805" y="790" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="736" y="706" width="56" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Case5_Case6_di" bpmnElement="Flow_Case5_Case6">
+        <di:waypoint x="780" y="815" />
+        <di:waypoint x="700" y="815" />
+        <di:waypoint x="700" y="1010" />
+        <di:waypoint x="780" y="1010" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="712" y="956" width="56" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Case6_Case7_di" bpmnElement="Flow_Case6_Case7">
+        <di:waypoint x="805" y="1035" />
+        <di:waypoint x="805" y="1095" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="736" y="1056" width="56" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Case7_Case8_di" bpmnElement="Flow_Case7_Case8">
+        <di:waypoint x="805" y="1145" />
+        <di:waypoint x="805" y="1335" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="736" y="1231" width="56" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Case8_Case9_di" bpmnElement="Flow_Case8_Case9">
+        <di:waypoint x="805" y="1385" />
+        <di:waypoint x="805" y="1545" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="736" y="1456" width="56" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ValidationStart_Case1_di" bpmnElement="Flow_ValidationStart_Case1">
+        <di:waypoint x="743" y="250" />
+        <di:waypoint x="780" y="250" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Case1_SetSuccess_di" bpmnElement="Flow_Case1_SetSuccess">
+        <di:waypoint x="830" y="250" />
+        <di:waypoint x="930" y="250" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="870" y="223" width="16" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_SetSuccess_SuccessEnd_di" bpmnElement="Flow_SetSuccess_SuccessEnd">
+        <di:waypoint x="1090" y="250" />
+        <di:waypoint x="1182" y="250" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Case2_ThrowInvalid_di" bpmnElement="Flow_Case2_ThrowInvalid">
+        <di:waypoint x="830" y="360" />
+        <di:waypoint x="992" y="360" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="870" y="333" width="16" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Case3_ThrowBlocked_di" bpmnElement="Flow_Case3_ThrowBlocked">
+        <di:waypoint x="830" y="460" />
+        <di:waypoint x="992" y="460" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="870" y="433" width="16" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Case6_ThrowGlobal_di" bpmnElement="Flow_Case6_ThrowGlobal">
+        <di:waypoint x="830" y="1010" />
+        <di:waypoint x="992" y="1010" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="870" y="983" width="16" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_GenericStart_ThrowUnexpected_di" bpmnElement="Flow_GenericStart_ThrowUnexpected">
+        <di:waypoint x="998" y="615" />
+        <di:waypoint x="1082" y="615" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Case4_GenericScope_di" bpmnElement="Flow_Case4_GenericScope">
+        <di:waypoint x="830" y="615" />
+        <di:waypoint x="925" y="615" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="870" y="588" width="16" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_CatchAll_RecordUnexpected_di" bpmnElement="Flow_CatchAll_RecordUnexpected">
+        <di:waypoint x="1189" y="615" />
+        <di:waypoint x="1270" y="615" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_RecordUnexpected_HandleBusinessError_di" bpmnElement="Flow_RecordUnexpected_HandleBusinessError">
+        <di:waypoint x="1430" y="615" />
+        <di:waypoint x="1480" y="615" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_HandleBusinessError_GenericEnd_di" bpmnElement="Flow_HandleBusinessError_GenericEnd">
+        <di:waypoint x="1660" y="615" />
+        <di:waypoint x="1762" y="615" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Case5_IncrementAttempts_di" bpmnElement="Flow_Case5_IncrementAttempts">
+        <di:waypoint x="830" y="815" />
+        <di:waypoint x="930" y="815" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="870" y="788" width="16" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_IncrementAttempts_RetryAvailable_di" bpmnElement="Flow_IncrementAttempts_RetryAvailable">
+        <di:waypoint x="1090" y="815" />
+        <di:waypoint x="1225" y="815" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_RetryAvailable_RetryTimer_di" bpmnElement="Flow_RetryAvailable_RetryTimer">
+        <di:waypoint x="1250" y="840" />
+        <di:waypoint x="1250" y="925" />
+        <di:waypoint x="1148" y="925" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1264" y="871" width="32" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_RetryTimer_Case5_di" bpmnElement="Flow_RetryTimer_Case5">
+        <di:waypoint x="1112" y="925" />
+        <di:waypoint x="805" y="925" />
+        <di:waypoint x="805" y="840" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="906" y="898" width="80" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_RetryAvailable_ThrowLimit_di" bpmnElement="Flow_RetryAvailable_ThrowLimit">
+        <di:waypoint x="1275" y="815" />
+        <di:waypoint x="1492" y="815" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1364" y="786" width="32" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Case7_WaitingApproval_di" bpmnElement="Flow_Case7_WaitingApproval">
+        <di:waypoint x="830" y="1120" />
+        <di:waypoint x="920" y="1120" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="870" y="1093" width="16" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_WaitingApproval_Approve7_di" bpmnElement="Flow_WaitingApproval_Approve7">
+        <di:waypoint x="1100" y="1120" />
+        <di:waypoint x="1200" y="1120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Approve7_Approve7End_di" bpmnElement="Flow_Approve7_Approve7End">
+        <di:waypoint x="1360" y="1120" />
+        <di:waypoint x="1472" y="1120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Case8_WaitingUserAction_di" bpmnElement="Flow_Case8_WaitingUserAction">
+        <di:waypoint x="830" y="1360" />
+        <di:waypoint x="920" y="1360" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="870" y="1333" width="16" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_WaitingUserAction_Approve8_di" bpmnElement="Flow_WaitingUserAction_Approve8">
+        <di:waypoint x="1100" y="1360" />
+        <di:waypoint x="1200" y="1360" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Approve8_Approve8End_di" bpmnElement="Flow_Approve8_Approve8End">
+        <di:waypoint x="1360" y="1360" />
+        <di:waypoint x="1472" y="1360" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ApprovalDeadline_RecordTimeout_di" bpmnElement="Flow_ApprovalDeadline_RecordTimeout">
+        <di:waypoint x="1010" y="1178" />
+        <di:waypoint x="1010" y="1240" />
+        <di:waypoint x="1170" y="1240" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_RecordTimeout_TimeoutTreatment_di" bpmnElement="Flow_RecordTimeout_TimeoutTreatment">
+        <di:waypoint x="1330" y="1240" />
+        <di:waypoint x="1410" y="1240" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_TimeoutTreatment_TimeoutEnd_di" bpmnElement="Flow_TimeoutTreatment_TimeoutEnd">
+        <di:waypoint x="1590" y="1240" />
+        <di:waypoint x="1702" y="1240" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ReminderTimer_SendReminder_di" bpmnElement="Flow_ReminderTimer_SendReminder">
+        <di:waypoint x="1010" y="1418" />
+        <di:waypoint x="1010" y="1480" />
+        <di:waypoint x="1170" y="1480" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_SendReminder_ReminderEnd_di" bpmnElement="Flow_SendReminder_ReminderEnd">
+        <di:waypoint x="1330" y="1480" />
+        <di:waypoint x="1472" y="1480" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Case9_RecordUnhandled_di" bpmnElement="Flow_Case9_RecordUnhandled">
+        <di:waypoint x="830" y="1570" />
+        <di:waypoint x="930" y="1570" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="870" y="1543" width="16" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_RecordUnhandled_ThrowUnhandled_di" bpmnElement="Flow_RecordUnhandled_ThrowUnhandled">
+        <di:waypoint x="1090" y="1570" />
+        <di:waypoint x="1232" y="1570" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Case9_InvalidInput_di" bpmnElement="Flow_Case9_InvalidInput">
+        <di:waypoint x="805" y="1595" />
+        <di:waypoint x="805" y="1710" />
+        <di:waypoint x="920" y="1710" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="817" y="1681" width="96" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_InvalidInput_InvalidInputEnd_di" bpmnElement="Flow_InvalidInput_InvalidInputEnd">
+        <di:waypoint x="1100" y="1710" />
+        <di:waypoint x="1232" y="1710" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0cdymep_di" bpmnElement="Flow_0cdymep">
+        <di:waypoint x="850" y="1828" />
+        <di:waypoint x="850" y="1920" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_RecordInvalid_CorrectInvalidNumber_di" bpmnElement="Flow_RecordInvalid_CorrectInvalidNumber">
+        <di:waypoint x="770" y="1960" />
+        <di:waypoint x="620" y="1960" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_CorrectInvalidNumber_ValidateVariablesTask_di" bpmnElement="Flow_CorrectInvalidNumber_ValidateVariablesTask">
+        <di:waypoint x="530" y="1920" />
+        <di:waypoint x="530" y="320" />
+        <di:waypoint x="660" y="320" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_CatchBlocked_RecordBlocked_di" bpmnElement="Flow_CatchBlocked_RecordBlocked">
+        <di:waypoint x="1100" y="1828" />
+        <di:waypoint x="1100" y="1920" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_CatchLimit_RecordLimit_di" bpmnElement="Flow_CatchLimit_RecordLimit">
+        <di:waypoint x="1360" y="1828" />
+        <di:waypoint x="1360" y="1920" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_RecordBlocked_MergeReview_di" bpmnElement="Flow_RecordBlocked_MergeReview">
+        <di:waypoint x="1100" y="2000" />
+        <di:waypoint x="1100" y="2100" />
+        <di:waypoint x="1335" y="2100" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_RecordLimit_MergeReview_di" bpmnElement="Flow_RecordLimit_MergeReview">
+        <di:waypoint x="1360" y="2000" />
+        <di:waypoint x="1360" y="2075" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_MergeReview_ManualReview_di" bpmnElement="Flow_MergeReview_ManualReview">
+        <di:waypoint x="1385" y="2100" />
+        <di:waypoint x="1490" y="2100" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ManualReview_Approved_di" bpmnElement="Flow_ManualReview_Approved">
+        <di:waypoint x="1670" y="2100" />
+        <di:waypoint x="1765" y="2100" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Approved_AcceptReview_di" bpmnElement="Flow_Approved_AcceptReview">
+        <di:waypoint x="1815" y="2100" />
+        <di:waypoint x="1920" y="2100" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1849" y="2071" width="32" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Approved_RejectReview_di" bpmnElement="Flow_Approved_RejectReview">
+        <di:waypoint x="1790" y="2125" />
+        <di:waypoint x="1790" y="2240" />
+        <di:waypoint x="1920" y="2240" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1809" y="2171" width="32" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_AcceptReview_ReviewEnd_di" bpmnElement="Flow_AcceptReview_ReviewEnd">
+        <di:waypoint x="2080" y="2100" />
+        <di:waypoint x="2202" y="2100" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_RejectReview_ReviewEnd_di" bpmnElement="Flow_RejectReview_ReviewEnd">
+        <di:waypoint x="2080" y="2240" />
+        <di:waypoint x="2220" y="2240" />
+        <di:waypoint x="2220" y="2118" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_CatchGlobal_RecordGlobal_di" bpmnElement="Flow_CatchGlobal_RecordGlobal">
+        <di:waypoint x="153" y="910" />
+        <di:waypoint x="245" y="910" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_RecordGlobal_GlobalErrorTreatment_di" bpmnElement="Flow_RecordGlobal_GlobalErrorTreatment">
+        <di:waypoint x="325" y="950" />
+        <di:waypoint x="325" y="1020" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_GlobalErrorTreatment_GlobalEnd_di" bpmnElement="Flow_GlobalErrorTreatment_GlobalEnd">
+        <di:waypoint x="325" y="1100" />
+        <di:waypoint x="325" y="1172" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
