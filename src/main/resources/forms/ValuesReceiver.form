@@ -1,0 +1,53 @@
+{
+  "components": [
+    {
+      "type": "text",
+      "text": "# Error Handling Laboratory",
+      "id": "Field_ValuesReceiver_1",
+      "layout": {
+        "row": "Row_ValuesReceiver_1",
+        "columns": null
+      }
+    },
+    {
+      "type": "text",
+      "text": "**Business attempts so far** {{attempts}} of {{maxAttempts}}\n\n{{errorMessage}}",
+      "id": "Field_ValuesReceiver_2",
+      "layout": {
+        "row": "Row_ValuesReceiver_2",
+        "columns": null
+      }
+    },
+    {
+      "type": "number",
+      "key": "number",
+      "label": "Scenario number",
+      "validate": {
+        "required": true
+      },
+      "id": "Field_ValuesReceiver_3",
+      "layout": {
+        "row": "Row_ValuesReceiver_3",
+        "columns": null
+      }
+    },
+    {
+      "type": "text",
+      "text": "1. Success\n2. Invalid number and correction\n3. Blocked number and manual review\n4. Generic error with an option to correct the number\n5. Three attempts with 10-second waits\n6. Global error handling\n7. Approval with a 30-second deadline\n8. Reminder after 15 seconds\n9. **Intentional incident** in Operate\n\nFor any other number, acknowledge the message to return to this form.",
+      "id": "Field_ValuesReceiver_4",
+      "layout": {
+        "row": "Row_ValuesReceiver_4",
+        "columns": null
+      }
+    }
+  ],
+  "type": "default",
+  "id": "ValuesReceiver",
+  "executionPlatform": "Camunda Cloud",
+  "executionPlatformVersion": "8.10.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.55.0"
+  },
+  "schemaVersion": 19
+}
