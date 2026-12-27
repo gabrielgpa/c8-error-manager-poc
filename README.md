@@ -57,3 +57,9 @@ and `http://localhost:8080` (REST). To change these settings, edit
 Run `./mvnw test` with JDK 25. The suite checks that the Spring context loads
 and uses a mocked Camunda client to verify the worker's commands. Use the
 manual steps above to check process routing, retry timing, and incidents.
+
+## Error Handling Lab
+
+Follow the [lab guide](src/main/resources/README.md) to deploy the process
+and forms and practice BPMN error handling and FEEL in Camunda 8.10. The lab
+runs without the Spring Boot worker.
