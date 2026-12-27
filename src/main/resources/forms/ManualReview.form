@@ -1,0 +1,54 @@
+{
+  "components": [
+    {
+      "type": "text",
+      "text": "# Manual review",
+      "id": "Field_ManualReview_1",
+      "layout": {
+        "row": "Row_ManualReview_1",
+        "columns": null
+      }
+    },
+    {
+      "type": "text",
+      "text": "**Number** {{number}} · **Attempts** {{attempts}} of {{maxAttempts}}\n\n**{{errorCode}}** · {{errorSource}}\n\n{{errorMessage}}",
+      "id": "Field_ManualReview_2",
+      "layout": {
+        "row": "Row_ManualReview_2",
+        "columns": null
+      }
+    },
+    {
+      "type": "radio",
+      "key": "reviewDecision",
+      "label": "Decision",
+      "values": [
+        {
+          "label": "Approve",
+          "value": "APPROVE"
+        },
+        {
+          "label": "Reject",
+          "value": "REJECT"
+        }
+      ],
+      "validate": {
+        "required": true
+      },
+      "id": "Field_ManualReview_3",
+      "layout": {
+        "row": "Row_ManualReview_3",
+        "columns": null
+      }
+    }
+  ],
+  "type": "default",
+  "id": "ManualReview",
+  "executionPlatform": "Camunda Cloud",
+  "executionPlatformVersion": "8.10.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.55.0"
+  },
+  "schemaVersion": 19
+}
