@@ -1,0 +1,34 @@
+# Test matrix
+
+Follow the [deployment instructions](../README.md). Start each test with a new instance, no input variables, and an active `ValuesReceiverHumanTask`. Before submitting the number, verify `attempts = 0`, `maxAttempts = 3`, `valid = false`, `validationStatus = "PENDING"`, `manualReviewRequired = false`, and `reminderSent = false`.
+
+In the table, **status** stands for `validationStatus`. The BPMN error codes in the events column are the expected values of `errorCode` during handling. Check `errorMessage` and `errorSource` before correcting the number. Submitting a new number clears those fields. After manual review, `manualReviewRequired` stays true to indicate that intervention was necessary.
+
+| ID | Input | Prerequisite or action | Expected BPMN path | Expected variables | Events | Outcome | Incident | Acceptance criterion |
+|---|---|---|---|---|---|---|---|---|
+| T01 | 1 | Submit the first task | SetSuccess → SuccessEnd → EndProcess | valid=true, status=SUCCESS | Normal end events | Completed | No | No second user task |
+| T02 | 2 → 1 | Enter 1 in CorrectInvalidNumber | ThrowInvalid → RecordInvalid → CorrectInvalidNumber → ValidateVariablesTask | status=INVALID → SUCCESS, valid=true | INVALID_NUMBER → CatchInvalid | Corrected | No | The error appears during correction and clears on resubmission |
+| T03A | 3 | Approve | ThrowBlocked → RecordBlocked → ManualReview → AcceptReview | reviewDecision=APPROVE, valid=true, status=SUCCESS | BLOCKED_NUMBER → CatchBlocked | Approved | No | The process reaches ReviewEnd and retains the code |
+| T03B | 3 | Reject | ThrowBlocked → RecordBlocked → ManualReview → RejectReview | reviewDecision=REJECT, valid=false, status=REJECTED | BLOCKED_NUMBER → CatchBlocked | Rejected | No | The process finishes without returning to input |
+| T04A | 4 → 1 | Choose Correct the number and submit 1 | GenericScope → RecordUnexpected → HandleBusinessError → ValuesReceiverHumanTask | status=GENERIC_ERROR → REINPUT → SUCCESS | UNEXPECTED_ERROR → CatchAll | Corrected | No | The new input passes validation without triggering CatchInvalid |
+| T04B | 4 | Choose Close the process | GenericScope → RecordUnexpected → HandleBusinessError → GenericEnd → EndProcess | status=CLOSED, valid=false | UNEXPECTED_ERROR → CatchAll | Closed | No | No new input task appears and the code remains available |
+| T05A | 5 | Wait and approve | IncrementAttempts → RetryAvailable → RetryTimer → Case5, then ManualReview → AcceptReview | attempts=3, valid=true, status=SUCCESS | PT10S twice, MAX_ATTEMPTS_EXCEEDED → CatchLimit | Approved | No | Three increments and two waits, with no fourth attempt |
+| T05B | 5 | Wait and reject | Same loop as T05A → ManualReview → RejectReview | attempts=3, valid=false, status=REJECTED | PT10S twice, MAX_ATTEMPTS_EXCEEDED → CatchLimit | Rejected | No | The counter survives interruption of ValidateVariablesTask |
+| T06 | 6 | Complete GlobalErrorTreatment | ThrowGlobal → CatchGlobal → RecordGlobal → GlobalErrorTreatment → GlobalEnd | status=GLOBAL_ERROR → GLOBAL_HANDLED, valid=false | GLOBAL_VALIDATION_ERROR → interrupting start event | Handled | No | The path skips CatchAll and EndProcess |
+| T07A | 7 | Complete well before 30 seconds | WaitingApproval → Approve7 → EndProcess | status=SUCCESS, valid=true | Task completion cancels the timer | Approved | No | TimeoutTreatment never starts |
+| T07B | 7 | Wait for the timer and acknowledge the timeout | WaitingApproval → RecordTimeout → TimeoutTreatment | status=TIMEOUT, manualReviewRequired=true, valid=false | ApprovalDeadline, PT30S | Timed out | No | WaitingApproval is canceled and cannot accept late approval |
+| T08A | 8 | Complete well before 15 seconds | WaitingUserAction → Approve8 → EndProcess | reminderSent=false, status=SUCCESS | Task completion cancels the timer | Completed | No | The path skips ReminderEnd |
+| T08B | 8 | Wait for the reminder, then complete | SendReminder → ReminderEnd in parallel with WaitingUserAction → Approve8 | reminderSent=true, status=SUCCESS | ReminderTimer, PT15S | Completed | No | The same user task stays active after a single reminder |
+| T09 | 9 | Use a disposable test environment | RecordUnhandled → ThrowUnhandled | errorCode=UNHANDLED_ERROR, status=UNHANDLED, valid=false | Uncaught Error End Event | Instance blocked | **Yes** | UNHANDLED_ERROR_EVENT at ThrowUnhandled with no handling task |
+| T10A | -10 → 1 | Acknowledge InvalidInput and submit 1 | Case9 → InvalidInput → ValuesReceiverHumanTask → SetSuccess | status=REINPUT → SUCCESS, number=1 | Default flow and normal end | Corrected | No | Returning to the input task requires user action |
+| T10B | 2.5 → 1 | Repeat with a fractional number | Case9 → InvalidInput → ValuesReceiverHumanTask → SetSuccess | status=REINPUT → SUCCESS, number=1 | Default flow and normal end | Corrected | No | The engine routes 2.5 to the default flow without rounding it to 2 or 3 |
+
+## Verification results
+
+- **Engine tests.** All 16 cases passed on a temporary Camunda 8 Run 8.10.15 instance with Connectors disabled. The three English forms and the BPMN file were deployed individually. The test harness queried and completed tasks through the local cluster REST interface, outside the process. Checks covered form IDs and contents, task instructions and error messages, final states, and incident presence or absence. T09 passed because it produced the expected incident.
+- **Real timers.** The tests exercised two 10-second waits, a reminder after 15 seconds, and cancellation after 30 seconds. Total elapsed time includes query refresh delays. Avoid completing a task at the exact deadline because the engine can process the timer after its due time.
+- **FEEL.** The engine evaluated expressions along the BPMN paths. The visibility condition in ErrorTreatment was also evaluated separately with both values of `showOptions`.
+- **Static checks.** The XML passed validation against the BPMN 2.0 XSD from Zeebe 8.10.0. Checks covered form JSON, unique IDs, references, scopes, boundary attachments, conditions, propagation, loops, and the absence of worker dependencies. Geometry checks covered 67 shapes, 61 orthogonal connections, and 54 external labels. The declared coordinates showed no unintended crossings or overlaps.
+- **Manual checks still needed.** Rendering in Desktop Modeler, Tasklist, and Operate has not been inspected visually. In Tasklist, try submitting an empty number field, verify mandatory choices, and check that acknowledgment tasks hide the correction options. Direct engine submission bypasses browser validation. T10B supplied the fractional value directly as a number.
+
+The temporary cluster has been stopped. To repeat the tests, deploy the lab to your own environment. After inspecting T09, cancel that test instance in Operate if you have permission.
