@@ -1,0 +1,66 @@
+{
+  "components": [
+    {
+      "type": "text",
+      "text": "# Validation",
+      "id": "Field_ErrorTreatment_1",
+      "layout": {
+        "row": "Row_ErrorTreatment_1",
+        "columns": null
+      }
+    },
+    {
+      "type": "text",
+      "text": "**Number** {{number}} · **Status** {{validationStatus}}\n\n{{errorCode}} {{errorMessage}}",
+      "id": "Field_ErrorTreatment_2",
+      "layout": {
+        "row": "Row_ErrorTreatment_2",
+        "columns": null
+      }
+    },
+    {
+      "type": "text",
+      "text": "{{taskMessage}}",
+      "id": "Field_ErrorTreatment_3",
+      "layout": {
+        "row": "Row_ErrorTreatment_3",
+        "columns": null
+      }
+    },
+    {
+      "type": "radio",
+      "key": "treatmentAction",
+      "label": "How would you like to proceed?",
+      "values": [
+        {
+          "label": "Correct the number",
+          "value": "CORRECT"
+        },
+        {
+          "label": "Close the process",
+          "value": "CLOSE"
+        }
+      ],
+      "validate": {
+        "required": true
+      },
+      "conditional": {
+        "hide": "= showOptions = false"
+      },
+      "id": "Field_ErrorTreatment_4",
+      "layout": {
+        "row": "Row_ErrorTreatment_4",
+        "columns": null
+      }
+    }
+  ],
+  "type": "default",
+  "id": "ErrorTreatment",
+  "executionPlatform": "Camunda Cloud",
+  "executionPlatformVersion": "8.10.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.55.0"
+  },
+  "schemaVersion": 19
+}
